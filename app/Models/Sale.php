@@ -3,11 +3,17 @@
 namespace App\Models;
 
 use App\Enums\Status;
+use Database\Factories\SaleFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[UseFactory(SaleFactory::class)]
 class Sale extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         "client_id",
         "seller_id",
