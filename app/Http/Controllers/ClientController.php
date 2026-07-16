@@ -5,6 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreClientRequest;
 use App\Http\Requests\UpdateClientRequest;
 use App\Models\Client;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 
 class ClientController extends Controller
 {
@@ -22,7 +26,7 @@ class ClientController extends Controller
      */
     public function create()
     {
-        //
+        return view('clients.create');
     }
 
     /**
@@ -30,23 +34,43 @@ class ClientController extends Controller
      */
     public function store(StoreClientRequest $request)
     {
-        //
+        try{
+            DB::transaction(function () use ($request) {
+                $user = User::create([
+                    'email' => $request->email,
+                    'name' => $request->name,
+                    'password' => Hash::make('password'),
+                ]);
+
+                $user->client()->create([
+                    'address_id' => $request->address_id,
+                ]);
+
+                Log::info('Client created successfully', ['user' => $user->client->toArray()]);
+            });
+
+            return redirect()->route('clients.index')->with('success', 'Client created successfully');
+
+        }catch(\Exception $e){
+            Log::error('Client creation failed', ['error' => $e->getMessage()]);
+            return redirect()->back()->with('error', $e->getMessage());
+        }
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Client $client)
-    {
-        //
-    }
+    // public function show(Client $client)
+    // {
+    //     //
+    // }
 
     /**
      * Show the form for editing the specified resource.
      */
     public function edit(Client $client)
     {
-        //
+        return view('clients.edit', compact('client'));
     }
 
     /**
@@ -54,7 +78,24 @@ class ClientController extends Controller
      */
     public function update(UpdateClientRequest $request, Client $client)
     {
-        //
+        try{
+            DB::transaction(function () use ($request, $client) {
+                $client->user->update([
+                    'name' => $request->name,
+                    'email' => $request->email,
+                ]);
+                $client->update([
+                    'address_id' => $request->address_id,
+                ]);
+                Log::info('Client updated successfully', ['client' => $client->toArray()]);
+            });
+
+            return redirect()->route('clients.index')->with('success', 'Client updated successfully');
+
+        }catch(\Exception $e){
+            Log::error('Client update failed', ['error' => $e->getMessage()]);
+            return redirect()->back()->with('error', $e->getMessage());
+        }
     }
 
     /**
