@@ -26,11 +26,11 @@ return new class extends Migration
                     s.total_amount,
                     round(s.total_amount * co.comssion_rate / 100) as commission
                 ")->toSql();
-        DB::statement("CREATE MATERIALIZED VIEW sales_comission_view AS $query");
+        DB::statement("CREATE MATERIALIZED VIEW sales_commission_view AS $query");
     }
 
     public function down(): void
     {
-        DB::statement("DROP MATERIALIZED VIEW IF EXISTS sales_comission_view");
+        DB::statement("DROP MATERIALIZED VIEW IF EXISTS sales_commission_view");
     }
 };
